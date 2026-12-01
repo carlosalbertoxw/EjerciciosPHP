@@ -1,6 +1,6 @@
 # Imagen de PHP para los ejercicios: agrega la extensión GD (necesaria para
 # 06_libreria_GD/) y Composer (para instalar PHPUnit y correr las pruebas).
-FROM php:8.5.12-cli-alpine3.23
+FROM php:8.6.0-cli-alpine3.23
 
 # Las librerías sin "-dev" se quedan porque GD las usa al ejecutarse. Las "-dev"
 # solo hacen falta para compilar la extensión, así que se eliminan al terminar.
