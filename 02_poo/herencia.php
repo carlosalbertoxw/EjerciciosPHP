@@ -10,12 +10,12 @@ declare(strict_types=1);
  * 1) ENCAPSULAMIENTO: las propiedades son "private", así que solo se pueden ver
  *    o cambiar desde DENTRO de la clase. Para usarlas desde fuera creamos
  *    métodos públicos:
- *      - los "set" (setters) sirven para ASIGNAR un valor.
  *      - los "get" (getters) sirven para LEER un valor.
+ *      - los "set" (setters) sirven para ASIGNARLO, y pueden rechazarlo.
  *    Así la clase controla cómo se usan sus datos.
  *
  * 2) HERENCIA: con "extends", la clase Alumno HEREDA todo lo de Persona
- *    (propiedades y métodos) y además agrega lo suyo (numeroControl).
+ *    y además agrega lo suyo (numeroControl).
  *    Se reutiliza código sin repetirlo: un Alumno ES una Persona.
  *
  * (Para la versión moderna y más corta de una clase, mira propiedades_tipadas.php)
@@ -25,83 +25,61 @@ declare(strict_types=1);
 // Clase base o "padre".
 class Persona {
 
-    private $cve;
-    private $nombre;
-    private $apellido;
-    private $edad;
-    private $sexo;
+    private string $nombre;
+    private int $edad;
 
-    public function setCve($cve) {
-        $this->cve = $cve;
-    }
-
-    public function setNombre($nombre) {
+    public function __construct(string $nombre, int $edad) {
         $this->nombre = $nombre;
+        $this->setEdad($edad); // pasa por el setter para que también se valide aquí
     }
 
-    public function setApellido($apellido) {
-        $this->apellido = $apellido;
-    }
-
-    public function setEdad($edad) {
-        $this->edad = $edad;
-    }
-
-    public function setSexo($sexo) {
-        $this->sexo = $sexo;
-    }
-
-    public function getCve() {
-        return $this->cve;
-    }
-
-    public function getNombre() {
+    public function getNombre(): string {
         return $this->nombre;
     }
 
-    public function getApellido() {
-        return $this->apellido;
-    }
-
-    public function getEdad() {
+    public function getEdad(): int {
         return $this->edad;
     }
 
-    public function getSexo() {
-        return $this->sexo;
+    public function setEdad(int $edad): void {
+        if ($edad < 0) {
+            throw new InvalidArgumentException('La edad no puede ser negativa');
+        }
+        $this->edad = $edad;
     }
 }
 
 // Clase "hija": hereda de Persona y añade lo propio de un alumno.
 class Alumno extends Persona {
 
-    private $numeroControl;
+    private int $numeroControl;
 
-    public function setNumeroControl($numeroControl) {
+    public function __construct(string $nombre, int $edad, int $numeroControl) {
+        parent::__construct($nombre, $edad); // reutiliza el constructor del padre
         $this->numeroControl = $numeroControl;
     }
 
-    public function getNumeroControl() {
+    public function getNumeroControl(): int {
         return $this->numeroControl;
     }
 }
 
 // --- Uso ---
-$alumno = new Alumno();
+$alumno = new Alumno('Carlos', 30, 1409011110);
 
 // Métodos heredados de Persona:
-$alumno->setNombre('Carlos');
-$alumno->setApellido('Sánchez');
-$alumno->setEdad(30);
-$alumno->setSexo('masculino');
-$alumno->setCve(1);
+$alumno->setEdad(31);
+echo 'Nombre: ' . $alumno->getNombre() . PHP_EOL;
+echo 'Edad: '   . $alumno->getEdad()   . PHP_EOL;
 
 // Método propio de Alumno:
-$alumno->setNumeroControl(1409011110);
+echo 'NC: ' . $alumno->getNumeroControl() . PHP_EOL;
 
-echo 'Nombre: '   . $alumno->getNombre()          . PHP_EOL;
-echo 'Apellido: ' . $alumno->getApellido()        . PHP_EOL;
-echo 'Edad: '     . $alumno->getEdad()            . PHP_EOL;
-echo 'Sexo: '     . $alumno->getSexo()            . PHP_EOL;
-echo 'NC: '       . $alumno->getNumeroControl()  . PHP_EOL;
-echo 'Clave: '    . $alumno->getCve()             . PHP_EOL;
+// El setter protege el dato:
+try {
+    $alumno->setEdad(-5);
+} catch (InvalidArgumentException $e) {
+    echo 'Error: ' . $e->getMessage() . PHP_EOL;
+}
+
+// $alumno->edad = -5; // <- esto daría error: la propiedad es private.

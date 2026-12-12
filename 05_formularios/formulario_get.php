@@ -15,8 +15,10 @@ declare(strict_types=1);
  *   al buscar, fíjate cómo cambia la URL a  ...?q=tu_busqueda
  */
 
-// Leemos el término de búsqueda que viene en la URL (?q=...).
-$q = trim($_GET['q'] ?? '');
+// Leemos el término de búsqueda que viene en la URL (?q=...). Si alguien envía
+// ?q[]=x llega un array en lugar de un texto, y lo descartamos.
+$dato = $_GET['q'] ?? '';
+$q    = is_string($dato) ? trim($dato) : '';
 
 // Una "base de datos" de ejemplo (en memoria).
 $frutas = ['manzana', 'pera', 'plátano', 'piña', 'papaya', 'uva'];
@@ -26,7 +28,7 @@ $resultados = [];
 if ($q !== '') {
     $resultados = array_filter(
         $frutas,
-        fn($fruta) => stripos($fruta, $q) !== false // stripos: busca sin importar mayúsculas
+        fn($fruta) => mb_stripos($fruta, $q) !== false // sin importar mayúsculas, también con acentos
     );
 }
 ?>

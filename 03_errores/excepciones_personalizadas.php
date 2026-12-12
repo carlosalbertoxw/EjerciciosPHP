@@ -23,6 +23,10 @@ class CuentaBancaria {
     }
 
     public function retirar(float $monto): void {
+        // Sin esta comprobación, retirar -50 AUMENTARÍA el saldo.
+        if ($monto <= 0) {
+            throw new InvalidArgumentException('El monto debe ser positivo');
+        }
         if ($monto > $this->saldo) {
             throw new SaldoInsuficienteException(
                 "Saldo insuficiente: tienes $this->saldo y quieres retirar $monto"
@@ -46,6 +50,13 @@ try {
 } catch (SaldoInsuficienteException $e) {
     // capturamos específicamente nuestro tipo de error.
     echo 'Operación rechazada: ' . $e->getMessage() . PHP_EOL;
+}
+
+// Un monto inválido es otro tipo de error, así que se captura por separado.
+try {
+    $cuenta->retirar(-50);
+} catch (InvalidArgumentException $e) {
+    echo 'Monto inválido: ' . $e->getMessage() . PHP_EOL;
 }
 
 echo 'Saldo final: ' . $cuenta->getSaldo() . PHP_EOL; // 70

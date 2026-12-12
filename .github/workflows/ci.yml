@@ -5,14 +5,36 @@ on:
     branches: [master]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   pruebas:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.5'
-          extensions: gd, mbstring, pdo_sqlite
-      - run: composer install --no-interaction --no-progress
-      - run: vendor/bin/phpunit
+      # Se prueba con la misma imagen que usan los ejercicios, para que también falle
+      # si el Dockerfile deja de funcionar.
+      - run: docker build -t ejercicios-php .
+      - run: docker run --rm -v "$PWD:/app" ejercicios-php composer install --no-interaction --no-progress
+      - run: docker run --rm -v "$PWD:/app" ejercicios-php vendor/bin/phpunit
+
+  # Fusiona solo los PR de Dependabot con cambios de parche o menores, y únicamente
+  # si el job anterior terminó bien. Las versiones mayores se revisan a mano.
+  automerge:
+    needs: pruebas
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - id: metadatos
+        uses: dependabot/fetch-metadata@v3
+      - if: contains(fromJSON('["version-update:semver-patch", "version-update:semver-minor"]'), steps.metadatos.outputs.update-type)
+        # --match-head-commit: solo se fusiona el commit exacto que pasó las pruebas.
+        run: gh pr merge "$PR" --squash --match-head-commit "$COMMIT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}

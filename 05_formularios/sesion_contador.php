@@ -15,6 +15,8 @@ declare(strict_types=1);
  */
 
 // Opciones recomendadas para la cookie de sesión. Debe ir antes de cualquier salida.
+// En un sitio con HTTPS agrega también 'cookie_secure' => true, para que la cookie
+// nunca viaje sin cifrar. Aquí no se usa porque el servidor local es HTTP.
 session_start([
     'cookie_httponly' => true,   // JavaScript no puede leerla
     'cookie_samesite' => 'Lax',  // no se envía en peticiones de otros sitios

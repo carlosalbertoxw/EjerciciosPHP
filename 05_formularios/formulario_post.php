@@ -16,6 +16,8 @@ declare(strict_types=1);
  *   - htmlspecialchars() evita que inyecten HTML/JavaScript (ataque XSS). Se usa
  *     justo al imprimir, y una sola vez: aplicarlo dos veces mostraría O&#039;Brien.
  *   - ?? '' da un valor por defecto si el campo no vino.
+ *   - is_string() descarta los arrays: basta con enviar nombre[]=x para que
+ *     $_POST['nombre'] no sea un texto, y trim() fallaría.
  */
 
 $nombre  = '';
@@ -25,7 +27,8 @@ $mensaje = '';
 // o si se envió el formulario (POST).
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Leemos y limpiamos los datos recibidos.
-    $nombre = trim($_POST['nombre'] ?? '');
+    $dato   = $_POST['nombre'] ?? '';
+    $nombre = is_string($dato) ? trim($dato) : '';
 
     if ($nombre === '') {
         $mensaje = 'Por favor escribe tu nombre.';

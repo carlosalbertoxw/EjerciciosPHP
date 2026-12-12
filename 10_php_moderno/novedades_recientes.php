@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 /**
- * Novedades recientes de PHP 8.4 y 8.5
- * ------------------------------------
+ * Novedades recientes de PHP 8.4, 8.5 y 8.6
+ * -----------------------------------------
  * Ejecuta con:  php 10_php_moderno/novedades_recientes.php
  */
 
@@ -42,3 +42,20 @@ echo $slug . PHP_EOL; // hola-mundo
 
 // Sin el operador, habría que leerlo de adentro hacia afuera:
 echo str_replace(' ', '-', strtolower(trim('  Hola Mundo  '))) . PHP_EOL;
+
+
+echo PHP_EOL . '== Limitar un número a un rango con clamp (PHP 8.6) ==' . PHP_EOL;
+
+// Antes había que combinar max() y min().
+echo clamp(150, 0, 100) . PHP_EOL; // 100
+echo clamp(-5, 0, 100)  . PHP_EOL; // 0
+
+
+echo PHP_EOL . '== Aplicación parcial de funciones (PHP 8.6) ==' . PHP_EOL;
+
+// El ? deja un argumento pendiente: se obtiene una función nueva que solo pide ese.
+$conGuiones = str_replace(' ', '-', ?);
+echo $conGuiones('uno dos tres') . PHP_EOL; // uno-dos-tres
+
+// Combina bien con el operador pipe, sin necesidad de una función flecha:
+echo ('  Hola Mundo  ' |> trim(...) |> strtolower(...) |> str_replace(' ', '-', ?)) . PHP_EOL; // hola-mundo

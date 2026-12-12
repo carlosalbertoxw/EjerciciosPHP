@@ -12,7 +12,7 @@ Las carpetas están numeradas siguiendo el orden de estudio sugerido: empieza po
 
 Necesitas **una** de estas dos opciones:
 
-- **PHP 8.5** instalado en tu equipo, con las extensiones `gd`, `mbstring` y `pdo_sqlite`, o
+- **PHP 8.6** instalado en tu equipo, con las extensiones `gd`, `mbstring` y `pdo_sqlite`, o
 - **Docker** (para ejecutar los ejercicios sin instalar PHP). Ver más abajo.
 
 ## Cómo ejecutar los ejercicios
@@ -48,7 +48,8 @@ docker compose up web
 ```
 
 La primera vez Docker construirá la imagen de PHP; después queda en caché y es
-instantáneo.
+instantáneo. Si el `Dockerfile` cambia (por ejemplo, al subir de versión de PHP),
+reconstrúyela con `docker compose build`.
 
 ## Contenido
 
@@ -74,7 +75,7 @@ instantáneo.
 | [arrays_multidimensionales.php](01_basico/arrays_multidimensionales.php) | Arrays dentro de arrays (tablas) |
 | [funciones.php](01_basico/funciones.php) | Definir y usar funciones |
 | [funciones_avanzadas.php](01_basico/funciones_avanzadas.php) | Referencias, `...args`, closures y arrow functions |
-| [strings.php](01_basico/strings.php) | Manejo de cadenas de texto |
+| [strings.php](01_basico/strings.php) | Manejo de cadenas de texto y diferencia entre bytes y letras (`mb_strlen`) |
 | [strings_formato.php](01_basico/strings_formato.php) | `sprintf`, `number_format`, `str_pad`... |
 | [expresiones_regulares.php](01_basico/expresiones_regulares.php) | `preg_match` / `preg_replace` |
 | [fechas.php](01_basico/fechas.php) | Fechas y horas con `date()` y `DateTimeImmutable` |
@@ -123,7 +124,7 @@ A partir de esta carpeta, todos los ejercicios usan `declare(strict_types=1)`.
 | [visor.php](06_libreria_GD/visor.php) | Router que devuelve cada imagen ya transformada |
 
 > Se ven en el navegador: http://localhost:8080/06_libreria_GD/
-> Requiere la extensión **GD**, que el `Dockerfile` incluido ya instala automáticamente.
+> Requiere la extensión **GD**, que el `Dockerfile` incluido ya instala, junto con `mbstring`.
 
 ### 📙 `07_design_patterns/` — Patrones de diseño
 | Archivo | Patrón |
@@ -154,7 +155,7 @@ A partir de esta carpeta, todos los ejercicios usan `declare(strict_types=1)`.
 | [argumentos_con_nombre.php](10_php_moderno/argumentos_con_nombre.php) | Argumentos con nombre y operador `?->` |
 | [generadores.php](10_php_moderno/generadores.php) | Generadores con `yield` |
 | [property_hooks.php](10_php_moderno/property_hooks.php) | Property hooks y visibilidad asimétrica (PHP 8.4) |
-| [novedades_recientes.php](10_php_moderno/novedades_recientes.php) | `array_find` (PHP 8.4) y operador pipe `\|>` (PHP 8.5) |
+| [novedades_recientes.php](10_php_moderno/novedades_recientes.php) | `array_find` (8.4), operador pipe `\|>` (8.5), `clamp` y aplicación parcial (8.6) |
 
 ### 🗄️ `11_base_de_datos/` — Bases de datos y contraseñas
 | Archivo | Tema |
@@ -172,7 +173,8 @@ Sigue las carpetas en el orden en que están numeradas: `01_basico` → `02_poo`
 ## Pruebas
 
 Las pruebas usan PHPUnit: ejecutan todos los ejercicios de consola, levantan el servidor
-integrado para probar los del navegador y comprueban la clase `Agenda`.
+integrado para probar los del navegador y comprueban la clase `Agenda`. El CI las corre
+dentro de esta misma imagen de Docker.
 
 ```bash
 docker compose run --rm php composer install

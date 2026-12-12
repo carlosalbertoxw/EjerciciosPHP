@@ -93,6 +93,31 @@ final class EjerciciosWebTest extends TestCase {
         $this->assertStringNotContainsString('<b>pi', $cuerpo);
     }
 
+    /** @return array<string, array{string, ?array<string, mixed>, int}> */
+    public static function camposComoArray(): array {
+        return [
+            'post'         => ['/05_formularios/formulario_post.php', ['nombre' => ['x']], 200],
+            'get'          => ['/05_formularios/formulario_get.php?q[]=x', null, 200],
+            'validar'      => ['/05_formularios/validar_datos.php', ['correo' => ['x'], 'edad' => ['x']], 200],
+            'visor texto'  => ['/06_libreria_GD/visor.php?type=text-img&img-name[]=x', null, 200],
+            'visor imagen' => ['/06_libreria_GD/visor.php?type=cortar&img-name[]=x', null, 404],
+            'visor tipo'   => ['/06_libreria_GD/visor.php?type[]=x', null, 400],
+        ];
+    }
+
+    #[DataProvider('camposComoArray')]
+    public function testUnCampoEnviadoComoArrayNoProvocaErrores(string $ruta, ?array $datosPost, int $codigoEsperado): void {
+        [$codigo, $cuerpo] = $this->pedir($ruta, $datosPost);
+
+        $this->assertSame($codigoEsperado, $codigo);
+        $this->assertDoesNotMatchRegularExpression('/\b(Warning|Notice|Deprecated|Fatal error):/', $cuerpo);
+    }
+
+    public function testBuscadorIgnoraMayusculasConAcentos(): void {
+        [, $cuerpo] = $this->pedir('/05_formularios/formulario_get.php?q=' . urlencode('PLÁ'));
+        $this->assertStringContainsString('<li>plátano</li>', $cuerpo);
+    }
+
     public function testValidarDatos(): void {
         [, $invalidos] = $this->pedir('/05_formularios/validar_datos.php', ['correo' => 'malo', 'edad' => '200']);
         $this->assertStringContainsString('Escribe un correo válido', $invalidos);

@@ -13,8 +13,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/gd.php';
 
-$tipo   = filter_input(INPUT_GET, 'type');
-$nombre = filter_input(INPUT_GET, 'img-name') ?? '';
+// (string) convierte en texto vacío lo que no vino (null) o llegó como array (false).
+$tipo   = (string) filter_input(INPUT_GET, 'type');
+$nombre = (string) filter_input(INPUT_GET, 'img-name');
 
 // Aquí img-name es el TEXTO a dibujar, no un archivo.
 if ($tipo === 'text-img') {

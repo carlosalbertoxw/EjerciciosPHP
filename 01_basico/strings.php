@@ -9,9 +9,15 @@
 
 $texto = 'Hola Mundo';
 
-echo 'Largo: '      . strlen($texto)      . PHP_EOL; // 10 caracteres
+echo 'Largo: '      . strlen($texto)      . PHP_EOL; // 10
 echo 'Mayúsculas: ' . strtoupper($texto)  . PHP_EOL; // HOLA MUNDO
 echo 'Minúsculas: ' . strtolower($texto)  . PHP_EOL; // hola mundo
+
+
+// strlen cuenta BYTES, y una letra con acento ocupa dos. Para contar letras se usa
+// mb_strlen; casi todas las funciones de texto tienen su versión mb_.
+echo 'Bytes de "año": '  . strlen('año')    . PHP_EOL; // 4
+echo 'Letras de "año": ' . mb_strlen('año') . PHP_EOL; // 3
 
 
 echo PHP_EOL . '== Buscar y reemplazar ==' . PHP_EOL;

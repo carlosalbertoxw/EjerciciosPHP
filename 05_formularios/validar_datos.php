@@ -20,8 +20,10 @@ $errores = [];
 $enviado = $_SERVER['REQUEST_METHOD'] === 'POST';
 
 if ($enviado) {
-    $correo = trim($_POST['correo'] ?? '');
-    $edad   = trim($_POST['edad'] ?? '');
+    // filter_input devuelve null si el campo no vino y false si llegó un array
+    // (correo[]=x). Con (string) ambos casos quedan como texto vacío.
+    $correo = trim((string) filter_input(INPUT_POST, 'correo'));
+    $edad   = trim((string) filter_input(INPUT_POST, 'edad'));
 
     if (filter_var($correo, FILTER_VALIDATE_EMAIL) === false) {
         $errores['correo'] = 'Escribe un correo válido.';

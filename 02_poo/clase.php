@@ -17,23 +17,23 @@ declare(strict_types=1);
 class Coche {
 
     // 1) Propiedades: los datos que guarda cada objeto.
-    public $marca;
-    public $modelo;
-    public $encendido = false;
+    public string $marca;
+    public string $modelo;
+    public bool $encendido = false;
 
     // 2) Constructor: se ejecuta AUTOMÁTICAMENTE al crear el objeto (new Coche).
     //    Sirve para dar los valores iniciales. $this se refiere al propio objeto.
-    public function __construct($marca, $modelo) {
+    public function __construct(string $marca, string $modelo) {
         $this->marca = $marca;
         $this->modelo = $modelo;
     }
 
     // 3) Métodos: las acciones que puede realizar el objeto.
-    public function encender() {
+    public function encender(): void {
         $this->encendido = true;
     }
 
-    public function describir() {
+    public function describir(): string {
         $estado = $this->encendido ? 'encendido' : 'apagado';
         return "Coche: {$this->marca} {$this->modelo} ($estado)";
     }

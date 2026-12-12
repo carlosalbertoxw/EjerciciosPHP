@@ -18,11 +18,11 @@ class Configuracion {
     const string VERSION = '1.0';
 
     // Propiedad estática: es COMPARTIDA por toda la clase (una sola copia).
-    public static $contadorUsuarios = 0;
+    public static int $contadorUsuarios = 0;
 
     // Método estático: se puede llamar sin crear un objeto.
     // self:: se refiere a la propia clase.
-    public static function saludar() {
+    public static function saludar(): string {
         return 'Bienvenido a la app v' . self::VERSION;
     }
 }
